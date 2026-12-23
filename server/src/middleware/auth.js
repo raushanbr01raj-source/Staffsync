@@ -12,7 +12,11 @@ const protect = async (req, res, next) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'staffsync_dev_secret');
+    const secret = process.env.JWT_SECRET;
+    if (!secret && process.env.NODE_ENV === 'production') {
+      return res.status(500).json({ message: 'Server auth configuration error.' });
+    }
+    const decoded = jwt.verify(token, secret || 'staffsync_dev_secret');
     const user = await User.findById(decoded.id).select('-passwordHash');
     if (!user) {
       return res.status(401).json({ message: 'User account no longer exists.' });

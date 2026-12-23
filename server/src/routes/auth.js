@@ -8,10 +8,15 @@ const router = express.Router();
 
 const AVATAR_COLORS = ['#4F46E5', '#0EA5E9', '#10B981', '#F59E0B', '#EC4899', '#8B5CF6', '#14B8A6'];
 
-const signToken = (id) =>
-  jwt.sign({ id }, process.env.JWT_SECRET || 'staffsync_dev_secret', {
+const signToken = (id) => {
+  const secret = process.env.JWT_SECRET;
+  if (!secret && process.env.NODE_ENV === 'production') {
+    throw new Error('JWT_SECRET environment variable is required in production.');
+  }
+  return jwt.sign({ id }, secret || 'staffsync_dev_secret', {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });
+};
 
 const sanitizeUser = (user) => ({
   _id: user._id,
